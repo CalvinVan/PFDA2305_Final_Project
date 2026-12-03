@@ -181,15 +181,16 @@ if __name__ == "__main__":
 
 
     #Create start button
-    start_button = pygame.Rect(0,0, 200, 50)
+    start_button = pygame.Rect(0, 0, 200, 50)
     start_button.center = (default_res[0]//2, default_res[1]//2 + 50) #set position of button center pivot
 
-    """
-    #The stuff below handles the game so it will be moved later to its own function for game startup
-    #spawn position start in middle
-    
-    ## Move above
-    """
+    #Creating game end button
+    game_end_button = pygame.Rect(0, 0, 200, 50)
+    game_end_button.center = (default_res[0]//2, default_res[1]//2 + 50)
+
+    #Create Overlay for game end button
+    game_end_overlay = pygame.Surface(default_res, pygame.SRCALPHA)
+    game_end_overlay.fill((0,0,0,150))
 
     #now we need a state for start screen and playing essentially
     state = "menu"
@@ -206,6 +207,8 @@ if __name__ == "__main__":
             if event.type == pygame.QUIT:
                 running = False
 
+            # ============= Game States =======================
+            #Menu State
             elif state == "menu":
                 #logic to start game
                 if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
@@ -213,16 +216,32 @@ if __name__ == "__main__":
                         player, target = new_game(grid_cols, grid_rows)
                         state = "playing"
                         
-        
+            #Playing state
             elif state == "playing":
                 if event.type == pygame.KEYDOWN: #check for keypress
                     player.key_movement(event.key)
 
-
+            #Game over state 
+            elif state == "game_over":
+                if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                    if game_end_button.collidepoint(event.pos):
+                        state = "menu"
                 
-        # UPDATE AND DRAWING SECTION
+        # ================= UPDATE  SECTION ==============
+        #Separating update and drawing since we have another state now and we only want to move our char when playing
+        if state == "playing":
+                    #Update the player position
+                    player.move()
+    
+                    #check for when a player and target match x and y and need to remove
+                    
+                    if player.hit_self() or player.hit_wall(grid_cols, grid_rows):
+                        state = "game_over"
+                    elif (player.x, player.y) == (target.x, target.y):
+                        player.grow()
+                        target.respawn(player)
 
-        #MENU SECTION
+        # ================ DRAWING SECTION =========
         screen.fill((0,0,0))
 
         if state == "menu":
@@ -234,20 +253,24 @@ if __name__ == "__main__":
             label = button_font.render("Start Game", True, (255,255,255))
             screen.blit(label, label.get_rect(center=start_button.center))
 
-
-        elif state == "playing":
-            #Update the player position
-            player.move()
-
-
-            #check for when a player and target match x and y and need to remove
-            if (player.x, player.y) == (target.x, target.y):
-                player.grow()
-                target.respawn(player)
-
+        else: #draw in both playing and game over states
             draw_walls(screen, grid_cols,grid_rows)
             target.draw(screen) #draw target on screen too
             player.draw(screen) #draw player on the screen surface
+
+           #draw the game over overlay and button (will be replaced later with high score board)
+
+            if state == "game_over":
+                screen.blit(game_end_overlay, (0,0))
+
+                text = title_font.render("Game Over", True, (220, 50, 50))
+                screen.blit(text, text.get_rect(center=(default_res[0]//2, default_res[1]//2-50)))
+                
+                pygame.draw.rect(screen, (0,180,0), start_button, border_radius=8)
+
+                label = button_font.render("Main Menu", True, (255,255,255))
+                screen.blit(label, label.get_rect(center=game_end_button.center))
+
         pygame.display.flip() #show the new screen drawn behind scene
 
         clock.tick(GAME_SPEED)
