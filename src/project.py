@@ -206,6 +206,8 @@ if __name__ == "__main__":
     player = None
     target = None
 
+    current_goal = 0
+    targets_eaten = 0
 
     running = True
 
@@ -225,6 +227,8 @@ if __name__ == "__main__":
                 if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                     if start_button.collidepoint(event.pos): #so here we check if the click matches the collision of the button
                         player, target = new_game(grid_cols, grid_rows)
+                        current_goal = target_goals[goal_index]
+                        targets_eaten = 0
                         state = "playing"
                     #logic for pressing arrows to increment / decrement target goals
                     elif goal_left_button.collidepoint(event.pos):
@@ -255,7 +259,12 @@ if __name__ == "__main__":
                         state = "game_over"
                     elif (player.x, player.y) == (target.x, target.y):
                         player.grow()
-                        target.respawn(player)
+                        targets_eaten += 1
+                        #If eating the target meets the goal, change game status
+                        if targets_eaten >= current_goal:
+                            state = "won"
+                        else:
+                            target.respawn(player)
 
         # ================ DRAWING SECTION =========
         screen.fill((0,0,0))
@@ -292,6 +301,8 @@ if __name__ == "__main__":
             target.draw(screen) #draw target on screen too
             player.draw(screen) #draw player on the screen surface
 
+            progress = button_font.render(f"{targets_eaten} / {current_goal}", True, (255,255,255))
+            screen.blit(progress, (20, 20))
            #draw the game over overlay and button (will be replaced later with high score board)
 
             if state == "game_over":
