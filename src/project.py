@@ -182,7 +182,7 @@ if __name__ == "__main__":
 
     #Create start button
     start_button = pygame.Rect(0, 0, 200, 50)
-    start_button.center = (default_res[0]//2, default_res[1]//2 + 50) #set position of button center pivot
+    start_button.center = (default_res[0]//2, default_res[1]//2 + 120) #set position of button center pivot
 
     #Creating game end button
     game_end_button = pygame.Rect(0, 0, 200, 50)
@@ -191,6 +191,13 @@ if __name__ == "__main__":
     #Create Overlay for game end button
     game_end_overlay = pygame.Surface(default_res, pygame.SRCALPHA)
     game_end_overlay.fill((0,0,0,150))
+
+    #Arrows for target select
+    goal_left_button = pygame.Rect(0,0,50,50)
+    goal_left_button.center = (default_res[0]//2 - 80, default_res[1]//2 + 50)
+    goal_right_button = pygame.Rect(0,0,50,50)
+    goal_right_button.center = (default_res[0]//2 + 80, default_res[1]//2 + 50)
+
 
     #now we need a state for start screen and playing essentially
     state = "menu"
@@ -202,6 +209,10 @@ if __name__ == "__main__":
 
     running = True
 
+    #target goals setup
+    target_goals = [10, 15, 20]
+    goal_index = 0 #index for which goal target will be used 0 is the first one
+    
     while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -215,7 +226,12 @@ if __name__ == "__main__":
                     if start_button.collidepoint(event.pos): #so here we check if the click matches the collision of the button
                         player, target = new_game(grid_cols, grid_rows)
                         state = "playing"
-                        
+                    #logic for pressing arrows to increment / decrement target goals
+                    elif goal_left_button.collidepoint(event.pos):
+                        goal_index = (goal_index - 1) % len(target_goals)
+                    elif goal_right_button.collidepoint(event.pos):
+                        goal_index = (goal_index + 1) % len(target_goals)
+
             #Playing state
             elif state == "playing":
                 if event.type == pygame.KEYDOWN: #check for keypress
@@ -246,12 +262,30 @@ if __name__ == "__main__":
 
         if state == "menu":
             title = title_font.render("Python Python Game", True, (0,200,0))
-            screen.blit(title, title.get_rect(center=(default_res[0]//2, default_res[1]//2-50)))
+            screen.blit(title, title.get_rect(center=(default_res[0]//2, default_res[1]//2-100)))
 
             pygame.draw.rect(screen, (0,180,0), start_button, border_radius=8)
 
             label = button_font.render("Start Game", True, (255,255,255))
             screen.blit(label, label.get_rect(center=start_button.center))
+
+            goal_label = button_font.render(f"Target Goal", True, (255,255,255))
+            screen.blit(goal_label, goal_label.get_rect(center=(default_res[0]//2, default_res[1]//2)))
+
+            #Arrow buttons Drawn
+            #left arrow
+            pygame.draw.rect(screen, (0,180,0), goal_left_button, border_radius=8)
+            left_arrow = button_font.render("<", True, (255,255,255))
+            screen.blit(left_arrow, left_arrow.get_rect(center=goal_left_button.center))
+
+            #right arrow
+            pygame.draw.rect(screen, (0,180,0), goal_right_button, border_radius=8)
+            right_arrow = button_font.render(">", True, (255,255,255))
+            screen.blit(right_arrow, right_arrow.get_rect(center=goal_right_button.center))
+
+            #Number Target Goal
+            goal_num = button_font.render(str(target_goals[goal_index]), True, (255,255,255))
+            screen.blit(goal_num, goal_num.get_rect(center=(default_res[0]//2, default_res[1]//2 + 50)))
 
         else: #draw in both playing and game over states
             draw_walls(screen, grid_cols,grid_rows)
@@ -266,7 +300,7 @@ if __name__ == "__main__":
                 text = title_font.render("Game Over", True, (220, 50, 50))
                 screen.blit(text, text.get_rect(center=(default_res[0]//2, default_res[1]//2-50)))
                 
-                pygame.draw.rect(screen, (0,180,0), start_button, border_radius=8)
+                pygame.draw.rect(screen, (0,180,0), game_end_button, border_radius=8)
 
                 label = button_font.render("Main Menu", True, (255,255,255))
                 screen.blit(label, label.get_rect(center=game_end_button.center))
