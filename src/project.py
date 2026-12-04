@@ -202,7 +202,8 @@ if __name__ == "__main__":
     #Screen Setup
     default_res = (800,600)
     center_x = default_res[0]//2
-    
+    center_y = default_res[1]//2
+
     screen = pygame.display.set_mode(default_res)
 
     clock = pygame.time.Clock()
@@ -218,11 +219,11 @@ if __name__ == "__main__":
 
     #Create start button
     start_button = pygame.Rect(0, 0, 200, 50)
-    start_button.center = (center_x, default_res[1]//2 + 120) #set position of button center pivot
+    start_button.center = (center_x, center_y + 120) #set position of button center pivot
 
     #Creating game end button
     game_end_button = pygame.Rect(0, 0, 200, 50)
-    game_end_button.center = (center_x, default_res[1]//2 + 50)
+    game_end_button.center = (center_x, center_y + 50)
 
     #Create Overlay for game end button
     game_end_overlay = pygame.Surface(default_res, pygame.SRCALPHA)
@@ -230,14 +231,14 @@ if __name__ == "__main__":
 
     #Arrows for target select
     goal_left_button = pygame.Rect(0,0,50,50)
-    goal_left_button.center = (center_x - 80, default_res[1]//2 + 50)
+    goal_left_button.center = (center_x - 80, center_y + 50)
     goal_right_button = pygame.Rect(0,0,50,50)
-    goal_right_button.center = (center_x + 80, default_res[1]//2 + 50)
+    goal_right_button.center = (center_x + 80, center_y + 50)
 
 
     #High Score Button 
     highscore_button = pygame.Rect(0,0,200,50)
-    highscore_button.center =  (center_x, default_res[1]//2 + 180)
+    highscore_button.center =  (center_x, center_y + 180)
 
     #Back Button to leave highscore page
     back_button = pygame.Rect(0,0,200,50)
@@ -335,7 +336,7 @@ if __name__ == "__main__":
 
         if state == "menu":
             title = title_font.render("Python Python Game", True, (0,200,0))
-            screen.blit(title, title.get_rect(center=(center_x, default_res[1]//2-100)))
+            screen.blit(title, title.get_rect(center=(center_x, center_y-100)))
 
             pygame.draw.rect(screen, (0,180,0), start_button, border_radius=8)
 
@@ -343,7 +344,7 @@ if __name__ == "__main__":
             screen.blit(label, label.get_rect(center=start_button.center))
 
             goal_label = button_font.render(f"Target Goal", True, (255,255,255))
-            screen.blit(goal_label, goal_label.get_rect(center=(center_x, default_res[1]//2)))
+            screen.blit(goal_label, goal_label.get_rect(center=(center_x, center_y)))
 
             #Arrow buttons Drawn
             #left arrow
@@ -358,7 +359,7 @@ if __name__ == "__main__":
 
             #Number Target Goal
             goal_num = button_font.render(str(target_goals[goal_index]), True, (255,255,255))
-            screen.blit(goal_num, goal_num.get_rect(center=(center_x, default_res[1]//2 + 50)))
+            screen.blit(goal_num, goal_num.get_rect(center=(center_x, center_y + 50)))
 
             #Highscores Button and text
             pygame.draw.rect(screen, (0,180,0), highscore_button, border_radius=8)
@@ -387,11 +388,11 @@ if __name__ == "__main__":
                 color = (0,200,0)
             
             text = title_font.render(message, True, color)
-            screen.blit(text, text.get_rect(center=(center_x, default_res[1]//2-50)))
+            screen.blit(text, text.get_rect(center=(center_x, center_y-50)))
 
             if state == "won" and highscores[current_goal][0] == final_time:
                 best_text = button_font.render("New Best!", True, (255, 200, 0))
-                screen.blit(best_text, best_text.get_rect(center=(center_x, default_res[1]//2-110)))
+                screen.blit(best_text, best_text.get_rect(center=(center_x, center_y-110)))
             
             pygame.draw.rect(screen, (0,180,0), game_end_button, border_radius=8)
             label = button_font.render("Main Menu", True, (255,255,255))
