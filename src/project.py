@@ -13,7 +13,7 @@ from collections import deque
 
 #Some notes: It will be easier to think of the game as cells which are groups of pixels for movement reasons 
 CELL_SIZE = 40
-SPEEDS = {"Slow": 6, "Normal": 10, "Fast": 15}
+SPEEDS = {"Slow": 8, "Normal": 10, "Fast": 15}
 
 #Highscore file to pull from json
 HIGHSCORE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "highscores.json")
@@ -244,6 +244,15 @@ if __name__ == "__main__":
     back_button = pygame.Rect(0,0,200,50)
     back_button.center = (center_x, default_res[1] - 60)
 
+    #Speed setup
+    speed_names = list(SPEEDS)
+    speed_index = 1
+    speed_left_button = pygame.Rect(0,0,50,50)
+    speed_left_button.center = (center_x-100, 240)
+    speed_right_button = pygame.Rect(0,0,50,50)
+    speed_right_button.center = (center_x+100, 240)
+
+
 
     #now we need a state for start screen and playing essentially
     state = "menu"
@@ -251,6 +260,8 @@ if __name__ == "__main__":
     #Setting to none because game loop checks for some player and target where the initalization is moved to a function
     player = None
     target = None
+
+    current_speed = "Normal" #Default speed
 
     current_goal = 0
     targets_eaten = 0
@@ -281,6 +292,7 @@ if __name__ == "__main__":
                 if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                     if start_button.collidepoint(event.pos): #so here we check if the click matches the collision of the button
                         player, target = new_game(grid_cols, grid_rows)
+                        current_speed = speed_names[speed_index]
                         current_goal = target_goals[goal_index]
                         targets_eaten = 0
                         start_time = pygame.time.get_ticks()
@@ -292,6 +304,11 @@ if __name__ == "__main__":
                         goal_index = (goal_index + 1) % len(target_goals)
                     elif highscore_button.collidepoint(event.pos):
                         state = "highscores"
+                    elif speed_left_button.collidepoint(event.pos):
+                        speed_index = (speed_index-1) % len(speed_names)
+                    elif speed_right_button.collidepoint(event.pos):
+                        speed_index = (speed_index+1) % len(speed_names)
+                    
 
             #Playing state
             elif state == "playing":
@@ -336,7 +353,7 @@ if __name__ == "__main__":
 
         if state == "menu":
             title = title_font.render("Python Python Game", True, (0,200,0))
-            screen.blit(title, title.get_rect(center=(center_x, center_y-100)))
+            screen.blit(title, title.get_rect(center=(center_x, 90)))
 
             pygame.draw.rect(screen, (0,180,0), start_button, border_radius=8)
 
@@ -349,13 +366,13 @@ if __name__ == "__main__":
             #Arrow buttons Drawn
             #left arrow
             pygame.draw.rect(screen, (0,180,0), goal_left_button, border_radius=8)
-            left_arrow = button_font.render("<", True, (255,255,255))
-            screen.blit(left_arrow, left_arrow.get_rect(center=goal_left_button.center))
+            goal_left_arrow = button_font.render("<", True, (255,255,255))
+            screen.blit(goal_left_arrow, goal_left_arrow.get_rect(center=goal_left_button.center))
 
             #right arrow
             pygame.draw.rect(screen, (0,180,0), goal_right_button, border_radius=8)
-            right_arrow = button_font.render(">", True, (255,255,255))
-            screen.blit(right_arrow, right_arrow.get_rect(center=goal_right_button.center))
+            goal_right_arrow = button_font.render(">", True, (255,255,255))
+            screen.blit(goal_right_arrow, goal_right_arrow.get_rect(center=goal_right_button.center))
 
             #Number Target Goal
             goal_num = button_font.render(str(target_goals[goal_index]), True, (255,255,255))
@@ -366,7 +383,23 @@ if __name__ == "__main__":
             highscore_label = button_font.render("Highscores", True, (255,255,255))
             screen.blit(highscore_label, highscore_label.get_rect(center= highscore_button.center))
 
+            #Speed buttons and text
+            #Left Button
+            pygame.draw.rect(screen, (0,180,0), speed_left_button, border_radius=8)
+            speed_left_arrow = button_font.render("<", True, (255,255,255))
+            screen.blit(speed_left_arrow, speed_left_arrow.get_rect(center=speed_left_button.center))
 
+            #Right Button
+            pygame.draw.rect(screen, (0,180,0), speed_right_button, border_radius=8)
+            speed_right_arrow = button_font.render(">", True, (255,255,255))
+            screen.blit(speed_right_arrow, speed_right_arrow.get_rect(center=speed_right_button.center))
+
+            #Speed Label
+            speed_label = button_font.render("Speed", True, (255,255,255))
+            screen.blit(speed_label, speed_label.get_rect(center=(center_x, 190)))
+            speed_text = button_font.render(speed_names[speed_index], True, (255,255,255))
+            screen.blit(speed_text, speed_text.get_rect(center=(center_x, 240)))
+            
         elif state in ("game_over", "won"): #draw in both playing and game over states
             draw_walls(screen, grid_cols,grid_rows)
             target.draw(screen) #draw target on screen too
@@ -439,7 +472,10 @@ if __name__ == "__main__":
 
         pygame.display.flip() #show the new screen drawn behind scene
 
-        clock.tick(GAME_SPEED)
+        if state == "playing":
+            clock.tick(SPEEDS[current_speed])
+        else:
+            clock.tick(60) #standard 60fps for non gameplay and we can separate between this and playing
 
         #TODO: Maybe here later I can have inital game setup for screen on first loop
 
