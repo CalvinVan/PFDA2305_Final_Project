@@ -304,6 +304,7 @@ if __name__ == "__main__":
                     elif goal_right_button.collidepoint(event.pos):
                         goal_index = (goal_index + 1) % len(target_goals)
                     elif highscore_button.collidepoint(event.pos):
+                        hs_speed_index = speed_index #use the menu's speed type to open that menu type by design for QOL
                         state = "highscores"
                     elif speed_left_button.collidepoint(event.pos):
                         speed_index = (speed_index-1) % len(speed_names)
@@ -327,7 +328,13 @@ if __name__ == "__main__":
                 if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                     if back_button.collidepoint(event.pos):
                         state = "menu"
-                
+                    elif highscore_left_button.collidepoint(event.pos):
+                        highscore_speed_index = (highscore_speed_index - 1) % len(speed_names)
+                    elif highscore_right_button.collidepoint(event.pos):
+                        highscore_speed_index = (highscore_speed_index + 1) % len(speed_names)
+
+
+                    
         # ================= UPDATE  SECTION ==============
         #Separating update and drawing since we have another state now and we only want to move our char when playing
         if state == "playing":
@@ -400,6 +407,13 @@ if __name__ == "__main__":
             screen.blit(speed_label, speed_label.get_rect(center=(center_x, 190)))
             speed_text = button_font.render(speed_names[speed_index], True, (255,255,255))
             screen.blit(speed_text, speed_text.get_rect(center=(center_x, 240)))
+
+            #Highscore Page Speed Switcher Buttons and Index
+            highscore_speed_index = 1 #1 because our default is normal
+            highscore_left_button = pygame.Rect(0,0,50,50)
+            highscore_left_button.center = (center_x-120, 130)
+            highscore_right_button = pygame.Rect(0,0,50,50)
+            highscore_right_button.center = (center_x+120,130)
             
         elif state in ("game_over", "won"): #draw in both playing and game over states
             draw_walls(screen, grid_cols,grid_rows)
@@ -448,15 +462,28 @@ if __name__ == "__main__":
             title = title_font.render("Highscores", True, (0,200,0))
             screen.blit(title, title.get_rect(center=(center_x, 70)))
 
+            #Speed Switcher Buttons and Label
+            highscore_speed = speed_names[highscore_speed_index]
+            highscore_speed_text = button_font.render(highscore_speed, True, (255,255,255))
+            screen.blit(highscore_speed_text, highscore_speed_text.get_rect(center=(center_x,130)))
+
+            pygame.draw.rect(screen, (0,180,0), highscore_left_button, border_radius=8)
+            highscore_left_arrow = button_font.render("<", True, (255,255,255))
+            screen.blit(highscore_left_arrow, highscore_left_arrow.get_rect(center=highscore_left_button.center))
+            
+            pygame.draw.rect(screen, (0,180,0), highscore_right_button, border_radius=8)
+            highscore_right_arrow = button_font.render(">", True, (255,255,255))
+            screen.blit(highscore_right_arrow, highscore_right_arrow.get_rect(center=highscore_right_button.center))
+
             #Here we want to loop thorugh our target goals dictionary to show all the scores
             for index, goal in enumerate(target_goals):
                 x = default_res[0] * (index+1) // (len(target_goals) + 1)
                 
                 #This is essentially the headers for goals so 10 15 20
                 header = button_font.render(f"{goal} Targets", True, (255,215,0))
-                screen.blit(header, header.get_rect(center=(x,150)))
+                screen.blit(header, header.get_rect(center=(x,200)))
 
-                times = highscores["Normal"][goal]
+                times = highscores[highscore_speed][goal]
 
                 for rank in range(MAX_SCORES):
                     if rank < len(times):
@@ -465,7 +492,7 @@ if __name__ == "__main__":
                         line = f"{rank+1}. ---"
                     text = button_font.render(line,True,(255,255,255))
 
-                    screen.blit(text, text.get_rect(center=(x,210+rank*45))) #so depending on the rank, we will go down the y 
+                    screen.blit(text, text.get_rect(center=(x,250+rank*45))) #so depending on the rank, we will go down the y 
                 
             pygame.draw.rect(screen, (0,180,0), back_button, border_radius=8)
             back_label = button_font.render("Back", True, (255,255,255))
