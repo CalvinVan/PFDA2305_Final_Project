@@ -167,23 +167,24 @@ def draw_walls(surface, grid_cols, grid_rows):
 MAX_SCORES = 5
 
 #Function for handling the high scores and adding to it
-def add_score(highscores, goal, time):
-    scores = highscores[goal]
+def add_score(highscores, speed, goal, time):
+    scores = highscores[speed][goal]
     scores.append(time)
     scores.sort()
     del scores[MAX_SCORES:]
     save_scores(highscores)
 
 #Load in scores into the goal dictionary based on a json file
-def load_scores(goals):
-    highscores = {goal: [] for goal in goals}
+def load_scores(speeds, goals):
+    highscores = {speed: {goal: [] for goal in goals} for speed in speeds}
     try:
         with open(HIGHSCORE_FILE) as fp:
             scores = json.load(fp)
-        for key, times in scores.items():
-            goal = int(key)
-            if goal in highscores:
-                highscores[goal] = times
+        for speed, goal_scores in scores.items():
+            for key, times in goal_scores.items():
+                goal = int(key)
+                if goal in highscores:
+                    highscores[speed][goal] = times
     except (FileNotFoundError, json.JSONDecodeError):
         pass
 
@@ -277,7 +278,7 @@ if __name__ == "__main__":
     goal_index = 0 #index for which goal target will be used 0 is the first one
 
     #high scores dictionary
-    highscores = load_scores(target_goals)
+    highscores = load_scores(speed_names, target_goals)
 
 
     while running:
@@ -343,7 +344,7 @@ if __name__ == "__main__":
                         #If eating the target meets the goal, change game status
                         if targets_eaten >= current_goal:
                             final_time = (pygame.time.get_ticks() - start_time) / 1000
-                            add_score(highscores, current_goal, final_time)
+                            add_score(highscores, current_speed, current_goal, final_time)
                             state = "won"
                         else:
                             target.respawn(player)
@@ -423,7 +424,7 @@ if __name__ == "__main__":
             text = title_font.render(message, True, color)
             screen.blit(text, text.get_rect(center=(center_x, center_y-50)))
 
-            if state == "won" and highscores[current_goal][0] == final_time:
+            if state == "won" and highscores[current_speed][current_goal][0] == final_time:
                 best_text = button_font.render("New Best!", True, (255, 200, 0))
                 screen.blit(best_text, best_text.get_rect(center=(center_x, center_y-110)))
             
@@ -455,7 +456,7 @@ if __name__ == "__main__":
                 header = button_font.render(f"{goal} Targets", True, (255,215,0))
                 screen.blit(header, header.get_rect(center=(x,150)))
 
-                times = highscores[goal]
+                times = highscores["Normal"][goal]
 
                 for rank in range(MAX_SCORES):
                     if rank < len(times):
