@@ -209,6 +209,10 @@ if __name__ == "__main__":
     current_goal = 0
     targets_eaten = 0
 
+    start_time = 0
+    final_time = 0.0
+
+
     running = True
 
     #target goals setup
@@ -229,6 +233,7 @@ if __name__ == "__main__":
                         player, target = new_game(grid_cols, grid_rows)
                         current_goal = target_goals[goal_index]
                         targets_eaten = 0
+                        start_time = pygame.time.get_ticks()
                         state = "playing"
                     #logic for pressing arrows to increment / decrement target goals
                     elif goal_left_button.collidepoint(event.pos):
@@ -262,6 +267,7 @@ if __name__ == "__main__":
                         targets_eaten += 1
                         #If eating the target meets the goal, change game status
                         if targets_eaten >= current_goal:
+                            final_time = (pygame.time.get_ticks() - start_time) / 1000
                             state = "won"
                         else:
                             target.respawn(player)
@@ -303,7 +309,9 @@ if __name__ == "__main__":
 
             progress = button_font.render(f"{targets_eaten} / {current_goal}", True, (255,255,255))
             screen.blit(progress, (20, 20))
-            
+
+            timer_text = button_font.render(f"{elapsed:.2f}s", True, (255,255,255))
+            screen.blit(timer_text, (360,20))
             
             #draw the game over overlay and button (will be replaced later with high score board)
             screen.blit(game_end_overlay, (0,0))
@@ -328,7 +336,10 @@ if __name__ == "__main__":
             
             progress = button_font.render(f"{targets_eaten} / {current_goal}", True, (255,255,255))
             screen.blit(progress, (20, 20))
-            
+
+            elapsed = (pygame.time.get_ticks() - start_time) / 1000
+            timer_text = button_font.render(f"{elapsed:.2f}s", True, (255,255,255))
+            screen.blit(timer_text, (360,20))
 
         pygame.display.flip() #show the new screen drawn behind scene
 
