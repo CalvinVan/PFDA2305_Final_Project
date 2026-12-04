@@ -5,12 +5,18 @@ Users should be able to launch the game using python ./main.py when in the folde
 """
 import pygame
 import random
+import json
+import os
+
 from collections import deque
 
 
 #Some notes: It will be easier to think of the game as cells which are groups of pixels for movement reasons 
 CELL_SIZE = 40
 GAME_SPEED = 10 #TODO: Modify later with custom settings to have game speed change
+
+#Highscore file to pull from json
+HIGHSCORE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "highscores.json")
 
 
 
@@ -158,6 +164,34 @@ def draw_walls(surface, grid_cols, grid_rows):
     pygame.draw.rect(surface, color, (0,0,CELL_SIZE, height))
     pygame.draw.rect(surface, color, (width-CELL_SIZE,0,CELL_SIZE,height))
 
+MAX_SCORES = 5
+
+#Function for handling the high scores and adding to it
+def add_score(highscores, goal, time):
+    scores = highscores[goal]
+    scores.append(time)
+    scores.sort()
+    del scores[MAX_SCORES:]
+    save_scores(highscores)
+
+#Load in scores into the goal dictionary based on a json file
+def load_scores(goals):
+    highscores = {goal: [] for goal in goals}
+    try:
+        with open(HIGHSCORE_FILE) as fp:
+            scores = json.load(fp)
+        for key, times in scores.items():
+            goal = int(key)
+            if goal in highscores:
+                highscores[goal] = times
+    except (FileNotFoundError, json.JSONDecodeError):
+        pass
+
+    return highscores
+
+def save_scores(highscores):
+    with open(HIGHSCORE_FILE, "w") as fp:
+        json.dump(highscores, fp)
 
 if __name__ == "__main__":
     #Basic Init for pygame
@@ -218,7 +252,11 @@ if __name__ == "__main__":
     #target goals setup
     target_goals = [1, 15, 20]
     goal_index = 0 #index for which goal target will be used 0 is the first one
-    
+
+    #high scores dictionary
+    highscores = load_scores(target_goals)
+
+
     while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -268,6 +306,7 @@ if __name__ == "__main__":
                         #If eating the target meets the goal, change game status
                         if targets_eaten >= current_goal:
                             final_time = (pygame.time.get_ticks() - start_time) / 1000
+                            add_score(highscores, current_goal, final_time)
                             state = "won"
                         else:
                             target.respawn(player)
@@ -324,6 +363,10 @@ if __name__ == "__main__":
             
             text = title_font.render(message, True, color)
             screen.blit(text, text.get_rect(center=(default_res[0]//2, default_res[1]//2-50)))
+
+            if highscores[current_goal][0] == final_time:
+                best_text = button_font.render("New Best!", True, (255, 200, 0))
+                screen.blit(best_text, best_text.get_rect(center=(default_res[0]//2, default_res[1]//2-110)))
             
             pygame.draw.rect(screen, (0,180,0), game_end_button, border_radius=8)
             label = button_font.render("Main Menu", True, (255,255,255))
