@@ -212,7 +212,7 @@ if __name__ == "__main__":
     running = True
 
     #target goals setup
-    target_goals = [10, 15, 20]
+    target_goals = [1, 15, 20]
     goal_index = 0 #index for which goal target will be used 0 is the first one
     
     while running:
@@ -241,8 +241,8 @@ if __name__ == "__main__":
                 if event.type == pygame.KEYDOWN: #check for keypress
                     player.key_movement(event.key)
 
-            #Game over state 
-            elif state == "game_over":
+            #Game over / won state 
+            elif state in ("game_over", "won"):
                 if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                     if game_end_button.collidepoint(event.pos):
                         state = "menu"
@@ -296,25 +296,39 @@ if __name__ == "__main__":
             goal_num = button_font.render(str(target_goals[goal_index]), True, (255,255,255))
             screen.blit(goal_num, goal_num.get_rect(center=(default_res[0]//2, default_res[1]//2 + 50)))
 
-        else: #draw in both playing and game over states
+        elif state in ("game_over", "won"): #draw in both playing and game over states
             draw_walls(screen, grid_cols,grid_rows)
             target.draw(screen) #draw target on screen too
             player.draw(screen) #draw player on the screen surface
 
             progress = button_font.render(f"{targets_eaten} / {current_goal}", True, (255,255,255))
             screen.blit(progress, (20, 20))
-           #draw the game over overlay and button (will be replaced later with high score board)
-
+            
+            
+            #draw the game over overlay and button (will be replaced later with high score board)
+            screen.blit(game_end_overlay, (0,0))
             if state == "game_over":
-                screen.blit(game_end_overlay, (0,0))
+                message = "Game Over"
+                color = (220, 50, 50)
+            else:
+                message = "You Win!"
+                color = (0,200,0)
+            
+            text = title_font.render(message, True, color)
+            screen.blit(text, text.get_rect(center=(default_res[0]//2, default_res[1]//2-50)))
+            
+            pygame.draw.rect(screen, (0,180,0), game_end_button, border_radius=8)
+            label = button_font.render("Main Menu", True, (255,255,255))
+            screen.blit(label, label.get_rect(center=game_end_button.center))
 
-                text = title_font.render("Game Over", True, (220, 50, 50))
-                screen.blit(text, text.get_rect(center=(default_res[0]//2, default_res[1]//2-50)))
-                
-                pygame.draw.rect(screen, (0,180,0), game_end_button, border_radius=8)
-
-                label = button_font.render("Main Menu", True, (255,255,255))
-                screen.blit(label, label.get_rect(center=game_end_button.center))
+        elif state == "playing":
+            draw_walls(screen, grid_cols,grid_rows)
+            target.draw(screen) #draw target on screen too
+            player.draw(screen) #draw player on the screen surface
+            
+            progress = button_font.render(f"{targets_eaten} / {current_goal}", True, (255,255,255))
+            screen.blit(progress, (20, 20))
+            
 
         pygame.display.flip() #show the new screen drawn behind scene
 
