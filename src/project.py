@@ -18,6 +18,9 @@ SPEEDS = {"Slow": 8, "Normal": 10, "Fast": 15}
 #Highscore file to pull from json
 HIGHSCORE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "highscores.json")
 
+#Asset Directory to pull in assets for the game
+THEMES = ["Western", "Space", "Jungle"]
+ASSET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 
 
 class Python:
@@ -190,6 +193,27 @@ def load_scores(speeds, goals):
 
     return highscores
 
+#Function to load in the asset / png from the theme
+def load_image(path, size):
+    try:
+        image = pygame.image.load(path)
+        image = image.convert_alpha()
+        return pygame.transform(image, size)
+    except (FileNotFoundError, pygame.error):
+        return None
+
+#return a dictionary of the themes where keys values are a dictionary of the background and target assets
+def load_themes(screen_size):
+    themes = {}
+    for name in THEMES:
+        folder = os.path.join(ASSET_DIR, name.lower())
+        themes[name] = {
+            "background": load_image(os.path.join(folder, "background.png"), screen_size),
+            "target": load_image(os.path.join(folder, "target.png"), (CELL_SIZE, CELL_SIZE))
+        }    
+
+    return themes
+
 def save_scores(highscores):
     with open(HIGHSCORE_FILE, "w") as fp:
         json.dump(highscores, fp)
@@ -206,6 +230,9 @@ if __name__ == "__main__":
     center_y = default_res[1]//2
 
     screen = pygame.display.set_mode(default_res)
+
+    #load in theme assets
+    theme_assets = load_themes(default_res)
 
     clock = pygame.time.Clock()
 
