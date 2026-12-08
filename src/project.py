@@ -126,13 +126,14 @@ class Target:
     
     As for functions, for now we will handle respawn and drawing it 
     """
-    def __init__(self, size, cols, rows):
+    def __init__(self, size, cols, rows, sprite=None):
         self.size = size
         self.x = 0 #So for x and y, this will basically be determined by which row and column it is if we imagine the game to be a grid
         self.y = 0
         self.rows = rows
         self.cols = cols
         self.color = (200,0,0)
+        self.sprite = sprite #Store the sprite image to render target if there is one
 
     def respawn(self, player): #here targets will respawn at a random location that is not == to where the player is
         while True:
@@ -144,18 +145,21 @@ class Target:
             #so if it is == we will pick a new x and y to position it
     
     def draw(self, surface): #TODO at some point we want to import an asset to use instead of using a rectangle
-        rect = pygame.Rect(self.x * self.size, self.y * self.size, self.size, self.size)
-        pygame.draw.rect(surface, self.color, rect)
+        if self.sprite:
+            surface.blit(self.sprite, (self.x * self.size, self.y * self.size))
+        else:
+            rect = pygame.Rect(self.x * self.size, self.y * self.size, self.size, self.size)
+            pygame.draw.rect(surface, self.color, rect)
     
 
-def new_game(grid_cols, grid_rows):
+def new_game(grid_cols, grid_rows, target_sprite=None):
     player = Python(x = grid_cols // 2,
                     y = grid_rows // 2,
                     size = CELL_SIZE)
 
     #place our first target before looping
 
-    target = Target(CELL_SIZE, grid_cols, grid_rows)
+    target = Target(CELL_SIZE, grid_cols, grid_rows, target_sprite)
     target.respawn(player)
     return player, target
 
@@ -198,7 +202,7 @@ def load_image(path, size):
     try:
         image = pygame.image.load(path)
         image = image.convert_alpha()
-        return pygame.transform(image, size)
+        return pygame.transform.scale(image, size)
     except (FileNotFoundError, pygame.error):
         return None
 
@@ -302,6 +306,8 @@ if __name__ == "__main__":
     current_goal = 0
     targets_eaten = 0
 
+    current_theme = THEMES[0] #Default Theme
+
     start_time = 0
     final_time = 0.0
 
@@ -309,7 +315,7 @@ if __name__ == "__main__":
     running = True
 
     #target goals setup
-    target_goals = [1, 15, 20]
+    target_goals = [3, 10, 15]
     goal_index = 0 #index for which goal target will be used 0 is the first one
 
     #high scores dictionary
@@ -327,7 +333,8 @@ if __name__ == "__main__":
                 #logic to start game
                 if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                     if start_button.collidepoint(event.pos): #so here we check if the click matches the collision of the button
-                        player, target = new_game(grid_cols, grid_rows)
+                        current_theme = THEMES[theme_index]
+                        player, target = new_game(grid_cols, grid_rows, theme_assets[current_theme]["target"] )
                         current_speed = speed_names[speed_index]
                         current_goal = target_goals[goal_index]
                         targets_eaten = 0
@@ -473,7 +480,13 @@ if __name__ == "__main__":
             screen.blit(theme_right_arrow, theme_right_arrow.get_rect(center=theme_right_button.center))
             
             
+           
+            
         elif state in ("game_over", "won"): #draw in both playing and game over states
+            background = theme_assets[current_theme]["background"]
+            if background:
+                screen.blit(background, (0,0))
+
             draw_walls(screen, grid_cols,grid_rows)
             target.draw(screen) #draw target on screen too
             player.draw(screen) #draw player on the screen surface
@@ -505,6 +518,9 @@ if __name__ == "__main__":
             screen.blit(label, label.get_rect(center=game_end_button.center))
 
         elif state == "playing":
+            background = theme_assets[current_theme]["background"]
+            if background:
+                screen.blit(background, (0,0))
             draw_walls(screen, grid_cols,grid_rows)
             target.draw(screen) #draw target on screen too
             player.draw(screen) #draw player on the screen surface
