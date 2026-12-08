@@ -247,7 +247,7 @@ if __name__ == "__main__":
 
     #Create start button
     start_button = pygame.Rect(0, 0, 200, 50)
-    start_button.center = (center_x, center_y + 120) #set position of button center pivot
+    start_button.center = (center_x, center_y + 190) #set position of button center pivot
 
     #Creating game end button
     game_end_button = pygame.Rect(0, 0, 200, 50)
@@ -259,14 +259,14 @@ if __name__ == "__main__":
 
     #Arrows for target select
     goal_left_button = pygame.Rect(0,0,50,50)
-    goal_left_button.center = (center_x - 80, center_y + 50)
+    goal_left_button.center = (center_x - 80, 300)
     goal_right_button = pygame.Rect(0,0,50,50)
-    goal_right_button.center = (center_x + 80, center_y + 50)
+    goal_right_button.center = (center_x + 80, 300)
 
 
     #High Score Button 
     highscore_button = pygame.Rect(0,0,200,50)
-    highscore_button.center =  (center_x, center_y + 180)
+    highscore_button.center =  (center_x, center_y + 250)
 
     #Back Button to leave highscore page
     back_button = pygame.Rect(0,0,200,50)
@@ -276,9 +276,17 @@ if __name__ == "__main__":
     speed_names = list(SPEEDS)
     speed_index = 1
     speed_left_button = pygame.Rect(0,0,50,50)
-    speed_left_button.center = (center_x-100, 240)
+    speed_left_button.center = (center_x-100, 200)
     speed_right_button = pygame.Rect(0,0,50,50)
-    speed_right_button.center = (center_x+100, 240)
+    speed_right_button.center = (center_x+100, 200)
+
+
+    #Theme Button Selector Setup
+    theme_index = 0 #like how we have with speed we need an index to know which theme we are on. Using 0 because we start at beginning rather than middle
+    theme_left_button = pygame.Rect(0,0,50,50)
+    theme_left_button.center = (center_x-100, 400)
+    theme_right_button = pygame.Rect(0,0,50,50)
+    theme_right_button.center = (center_x+100, 400)
 
 
 
@@ -337,6 +345,11 @@ if __name__ == "__main__":
                         speed_index = (speed_index-1) % len(speed_names)
                     elif speed_right_button.collidepoint(event.pos):
                         speed_index = (speed_index+1) % len(speed_names)
+                    elif theme_left_button.collidepoint(event.pos):
+                        theme_index = (theme_index-1) % len(THEMES)
+                    elif theme_right_button.collidepoint(event.pos):
+                        theme_index = (theme_index+1) % len(THEMES)
+
                     
 
             #Playing state
@@ -396,7 +409,7 @@ if __name__ == "__main__":
             screen.blit(label, label.get_rect(center=start_button.center))
 
             goal_label = button_font.render(f"Target Goal", True, (255,255,255))
-            screen.blit(goal_label, goal_label.get_rect(center=(center_x, center_y)))
+            screen.blit(goal_label, goal_label.get_rect(center=(center_x, 250)))
 
             #Arrow buttons Drawn
             #left arrow
@@ -411,7 +424,7 @@ if __name__ == "__main__":
 
             #Number Target Goal
             goal_num = button_font.render(str(target_goals[goal_index]), True, (255,255,255))
-            screen.blit(goal_num, goal_num.get_rect(center=(center_x, center_y + 50)))
+            screen.blit(goal_num, goal_num.get_rect(center=(center_x, 300)))
 
             #Highscores Button and text
             pygame.draw.rect(screen, (0,180,0), highscore_button, border_radius=8)
@@ -431,9 +444,9 @@ if __name__ == "__main__":
 
             #Speed Label
             speed_label = button_font.render("Speed", True, (255,255,255))
-            screen.blit(speed_label, speed_label.get_rect(center=(center_x, 190)))
+            screen.blit(speed_label, speed_label.get_rect(center=(center_x, 150)))
             speed_text = button_font.render(speed_names[speed_index], True, (255,255,255))
-            screen.blit(speed_text, speed_text.get_rect(center=(center_x, 240)))
+            screen.blit(speed_text, speed_text.get_rect(center=(center_x, 200)))
 
             #Highscore Page Speed Switcher Buttons and Index
             highscore_speed_index = 1 #1 because our default is normal
@@ -441,6 +454,24 @@ if __name__ == "__main__":
             highscore_left_button.center = (center_x-120, 130)
             highscore_right_button = pygame.Rect(0,0,50,50)
             highscore_right_button.center = (center_x+120,130)
+
+            #Theme label and text 
+            theme_label = button_font.render("Theme", True, (255,255,255))
+            screen.blit(theme_label, theme_label.get_rect(center=(center_x, 360)))
+            theme_text = button_font.render(THEMES[theme_index], True, (255,255,255))
+            screen.blit(theme_text, theme_text.get_rect(center=(center_x, 400)))
+
+            #Theme arrows
+            #Left Button
+            pygame.draw.rect(screen, (0,180,0), theme_left_button, border_radius=8)
+            theme_left_arrow = button_font.render("<", True, (255,255,255))
+            screen.blit(theme_left_arrow, theme_left_arrow.get_rect(center=theme_left_button.center))
+
+            #Right Button
+            pygame.draw.rect(screen, (0,180,0), theme_right_button, border_radius=8)
+            theme_right_arrow = button_font.render(">", True, (255,255,255))
+            screen.blit(theme_right_arrow, theme_right_arrow.get_rect(center=theme_right_button.center))
+            
             
         elif state in ("game_over", "won"): #draw in both playing and game over states
             draw_walls(screen, grid_cols,grid_rows)
