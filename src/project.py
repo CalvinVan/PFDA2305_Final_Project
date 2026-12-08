@@ -494,7 +494,7 @@ if __name__ == "__main__":
             progress = button_font.render(f"{targets_eaten} / {current_goal}", True, (255,255,255))
             screen.blit(progress, (20, 20))
 
-            timer_text = button_font.render(f"{elapsed:.2f}s", True, (255,255,255))
+            timer_text = button_font.render(f"{final_time:.2f}s", True, (255,255,255))
             screen.blit(timer_text, (360,20))
             
             #draw the game over overlay and button (will be replaced later with high score board)
